@@ -260,31 +260,74 @@
 </section>
 
 <!-- ============================================
-     VIDEO LAB — external test pages (grid scales
-     as more labs are published; copy a .lab-card)
+     PROJECTS — grid renders dynamically from
+     projects.json (repo root, the single source of
+     truth). Add a project by appending an entry to
+     that file; numbers come from array position.
+     The cards below are the static fallback (shown
+     to no-JS visitors and if the fetch fails) and
+     mirror projects.json 1:1 — keep them roughly in
+     sync; JS replaces the grid when the fetch works.
      ============================================ -->
 <section id="lab" class="content-section lab-section">
     <div class="container section-container">
-        <h2 class="section-heading reveal-on-scroll">Video Lab</h2>
-        <p class="lab-intro reveal-on-scroll">AI-generated explainer films and motion experiments — test pages published straight from the pipeline.</p>
+        <h2 class="section-heading reveal-on-scroll">Projects</h2>
+        <p class="lab-intro reveal-on-scroll">Active projects, builds and experiments — published straight from the pipeline.</p>
 
         <div class="lab-grid">
             <a href="https://ahndanny.github.io/explainer-video-test/" target="_blank" rel="noopener noreferrer" class="lab-card reveal-on-scroll">
                 <span class="lab-tag">Test Reel</span>
-                <h3>Explainer Video Tests</h3>
+                <h3>Project 01 — Explainer Video Tests</h3>
                 <p>My own test bench: Film 1 — the wealth-scale skyscraper build, and Film 2 — "There is no render" (The Matrix, v2). Full films with captions.</p>
                 <span class="lab-link">Watch the films <span class="lab-arrow">&rarr;</span></span>
             </a>
 
             <a href="https://doorlessai.github.io/explainer-video/" target="_blank" rel="noopener noreferrer" class="lab-card reveal-on-scroll">
                 <span class="lab-tag">Engine Gallery</span>
-                <h3>Explainer Video Catalog</h3>
+                <h3>Project 02 — Explainer Video Catalog</h3>
                 <p>The official gallery behind the engine — 100+ YouTube 3D &amp; animation styles rendered in pure code, side by side.</p>
                 <span class="lab-link">Browse the styles <span class="lab-arrow">&rarr;</span></span>
             </a>
-
-            <!-- + add new test pages here as more cards; the grid reflows automatically -->
         </div>
+
+        <script>
+        (function () {
+            // Render the Projects grid from projects.json (single source of truth).
+            // Graceful degradation: on ANY failure (offline, blocked fetch, bad
+            // JSON, empty list) the static fallback cards above stay untouched.
+            fetch('projects.json', { cache: 'no-store' })
+                .then(function (r) {
+                    if (!r.ok) throw new Error('projects.json HTTP ' + r.status);
+                    return r.json();
+                })
+                .then(function (data) {
+                    var grid = document.querySelector('#lab .lab-grid');
+                    var list = data && data.projects;
+                    if (!grid || !Array.isArray(list) || !list.length) return;
+                    var enc = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+                    var esc = function (s) {
+                        return String(s === null || s === undefined ? '' : s)
+                            .replace(/[&<>"']/g, function (c) { return enc[c]; });
+                    };
+                    var html = '';
+                    for (var i = 0; i < list.length; i++) {
+                        var p = list[i];
+                        if (!p || typeof p.url !== 'string' || p.url.indexOf('https://') !== 0) continue;
+                        var num = 'Project ' + ('0' + (i + 1)).slice(-2);
+                        html += '<a href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer" class="lab-card reveal-on-scroll">'
+                            + '<span class="lab-tag">' + esc(p.tag || num) + '</span>'
+                            + '<h3>' + esc(num + ' \u2014 ' + (p.title || 'Untitled')) + '</h3>'
+                            + '<p>' + esc(p.description || '') + '</p>'
+                            + '<span class="lab-link">' + esc(p.cta || 'View project')
+                            + ' <span class="lab-arrow">\u2192</span></span></a>';
+                    }
+                    if (!html) return; // every entry was invalid — keep fallback
+                    grid.innerHTML = html;
+                    grid.setAttribute('data-projects-source', 'projects.json');
+                })
+                .catch(function () { /* keep the static fallback cards */ });
+        })();
+        </script>
     </div>
 </section>
 

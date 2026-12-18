@@ -1,0 +1,21 @@
+{
+  "schema": "dannyahn-projects-v1",
+  "updated": "2026-12-17",
+  "note": "Single source of truth for the Projects grid on dannyahn.com. To add a project, append an object to the END of the projects array — the card appears automatically and the number comes from its position (01, 02, 03...). Fields: title, url (must start with https://), tag (small chip), description, cta (link text).",
+  "projects": [
+    {
+      "title": "Explainer Video Tests",
+      "url": "https://ahndanny.github.io/explainer-video-test/",
+      "tag": "Test Reel",
+      "description": "My own test bench: Film 1 — the wealth-scale skyscraper build, and Film 2 — \"There is no render\" (The Matrix, v2). Full films with captions.",
+      "cta": "Watch the films"
+    },
+    {
+      "title": "Explainer Video Catalog",
+      "url": "https://doorlessai.github.io/explainer-video/",
+      "tag": "Engine Gallery",
+      "description": "The official gallery behind the engine — 100+ YouTube 3D & animation styles rendered in pure code, side by side.",
+      "cta": "Browse the styles"
+    }
+  ]
+}

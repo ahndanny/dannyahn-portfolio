@@ -4,6 +4,28 @@
 
 ---
 
+## Projects list (dynamic)
+
+The "Projects" section on `index.html` renders its cards from **`projects.json`** — the single source of truth.
+
+**To add a project:** append an entry to the end of the `projects` array in `projects.json` and push. No HTML editing needed — the card appears automatically and its number (`Project 01`, `Project 02`, …) comes from its position in the array.
+
+```json
+{
+  "title": "Short project name",
+  "url": "https://…",            // must start with https://
+  "tag": "One-word category",    // shown as the small chip
+  "description": "1–2 sentences.",
+  "cta": "View project"          // link text at the card bottom
+}
+```
+
+If the fetch fails (offline, blocked, malformed JSON), the page falls back to the static cards that stay in `index.html` — keep those roughly in sync with `projects.json` so the fallback never goes stale.
+
+Project numbering is fixed by list order: when a project is added, append it; never renumber existing entries, so `Project NN` labels stay stable references.
+
+---
+
 ## Files Created
 
 | File | Purpose |
